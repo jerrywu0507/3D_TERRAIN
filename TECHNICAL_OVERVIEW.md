@@ -113,7 +113,13 @@ NoData/NaN cells with the nearest valid elevation, and writes two files into
 At runtime, `main.js`'s `loadTerrainData()` fetches both files (streaming the
 binary with progress reporting for the loading overlay), then
 `createTerrain()` builds a `THREE.PlaneGeometry`, sets each vertex's height
-from the DEM, and rotates it so elevation maps to world **Y**.
+from the DEM, and rotates it so elevation maps to world **Y**. It then calls
+`createTerrainBase()`, which walks the outer ring of surface vertices and
+extrudes a strip of side walls `TERRAIN_BASE_THICKNESS_KM` (0.03 km) straight
+down from each edge vertex, following the relief. It is a separate mesh
+(`"Nobile Rim 2 Terrain Base"`, flat dark grey) that exists only so the
+terrain reads as a thin slab instead of a sheet of paper when viewed from
+the side or below; picking, layers and route code never touch it.
 
 ## 3. DEM Cleaning (`cleanDemElevations`, `dem-cleaning.js:452`)
 
@@ -185,17 +191,19 @@ Standard polar stereographic forward/inverse formulas
 = 0°). These match the Moon (2015) South Polar Stereographic definition used
 by the source dataset.
 
-Longitude is normalised to −180…+180 (`normalizeLongitude`), so the sign
-already encodes the hemisphere. The waypoint and profile-hover panels
-additionally spell it out — `formatLatitudeWithHemisphere` /
-`formatLongitudeWithHemisphere` (`utils.js`) append 南緯/北緯 (S/N) and
-東經/西經 (E/W) after the value, written in the `中文 (English)` form so
-`wrapBilingualText()` splits them like every other label. The **signed
-number is deliberately kept** rather than being replaced by an unsigned
-value plus a letter: the coordinate search box is a `type="number"` input
-bounded to −90…90 and −180…180, so the figures shown in the panels have to
-stay directly pasteable into it. The search inputs and the CSV/GeoJSON
-exports emit raw signed values with no hemisphere suffix.
+Longitude is normalised to −180…+180 (`normalizeLongitude`). Every
+coordinate shown on screen — the mission-area centre in the DEM panel, the
+waypoint panel, the start/waypoint toasts and the profile-hover readout —
+goes through `formatLatitudeWithHemisphere` / `formatLongitudeWithHemisphere`
+(`utils.js`), which print the **absolute value** followed by 南緯/北緯 (S/N) or
+東經/西經 (E/W), written in the `中文 (English)` form so `wrapBilingualText()`
+splits them like every other label. The sign is dropped on purpose: the
+earlier `-84.053178° S` form said "south" twice and was easy to misread as
+north. The sign lives on only where a program consumes the number — the
+coordinate search box is a `type="number"` input bounded to −90…90 and
+−180…180, and the CSV/GeoJSON exports emit raw signed values with no
+hemisphere suffix — so a figure copied from a panel into the search box
+needs its minus sign re-added for S and W.
 
 ### 4.3 Local scene axes vs. the global MOON_ME frame
 

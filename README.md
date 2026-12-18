@@ -26,9 +26,10 @@ hazardous sections along the way.
   system) rather than the scene's local grid axes or a local compass
 - **Coordinate query**: click the terrain or enter a latitude/longitude to
   read that point's lunar surface coordinates, projected coordinates, and
-  absolute elevation; latitude and longitude are labelled with their
-  hemisphere (S/N, E/W — 南緯/北緯, 東經/西經 in Chinese) while keeping the
-  signed value, so the figures stay directly pasteable into the search box
+  absolute elevation; every latitude and longitude shown on screen is an
+  unsigned value with its hemisphere spelled out (S/N, E/W — 南緯/北緯,
+  東經/西經 in Chinese), e.g. `84.053178° S, 58.241098° E`; the search box and
+  the CSV/GeoJSON exports keep signed decimal degrees
 - **Mission route planning**: click or search to add any number of waypoints
   in sequence; the app automatically generates a terrain-following
   multi-segment route and computes:
